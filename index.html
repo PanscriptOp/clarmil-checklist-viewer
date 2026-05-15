@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Clarmil Oven Checklist Viewer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+    <style>
+        body { font-family: Arial; padding: 30px; background: #f4f6f8; }
+        h1 { color: #1a3c6e; }
+        .section { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+
+<h1>Clarmil Manufacturing Inc.</h1>
+<h2>Oven Start Up Checklist Record</h2>
+
+<div id="output" class="section">
+    Loading checklist data...
+</div>
+
+<script>
+function decodePayload() {
+    const hash = window.location.hash.substring(1);
+    if (!hash.startsWith("CLARMIL_OSUC_V1:")) {
+        document.getElementById("output").innerHTML = "No valid checklist data found.";
+        return;
+    }
+
+    const base64Data = hash.replace("CLARMIL_OSUC_V1:", "");
+    const binaryString = atob(base64Data);
+    const charData = binaryString.split('').map(x => x.charCodeAt(0));
+    const binData = new Uint8Array(charData);
+    const decompressed = pako.inflate(binData, { to: 'string' });
+    const jsonData = JSON.parse(decompressed);
+
+    document.getElementById("output").innerHTML =
+        "<pre>" + JSON.stringify(jsonData, null, 2) + "</pre>";
+}
+
+decodePayload();
+</script>
+
+</body>
+</html>
